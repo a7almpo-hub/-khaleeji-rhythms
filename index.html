@@ -43,6 +43,12 @@
   .chain{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   select{background:var(--card2);color:var(--txt);border:1px solid #33405c;border-radius:6px;padding:6px}
   footer{text-align:center;color:var(--mut);font-size:.8rem;padding:16px}
+  .yturl{flex:1;min-width:200px;background:var(--card2);color:var(--txt);border:1px solid #33405c;border-radius:8px;padding:10px;font-size:.95rem;direction:ltr;text-align:left}
+  .ytwrap{position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:10px;overflow:hidden;margin-bottom:12px}
+  .ytwrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+  #ytbox{display:none}
+  #ytmsg{color:var(--acc);font-size:.9rem;margin:0 0 10px;min-height:1.2em}
+  .ytrates{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -95,14 +101,40 @@
       <span>دورة ثم انتقل للتالي</span>
     </div>
   </div>
+
+  <div class="panel">
+    <h2>🎬 مشغّل يوتيوب (صوت حقيقي)</h2>
+    <p class="desc">الصق رابط أي فيديو إيقاع من يوتيوب، وبيشتغل هنا مع تكرار وتحكم بالسرعة.</p>
+    <div class="row">
+      <input class="yturl" id="yturl" type="url" placeholder="https://www.youtube.com/watch?v=...">
+      <button id="ytload" class="sel">تحميل</button>
+    </div>
+    <p id="ytmsg"></p>
+    <div id="ytbox">
+      <div class="ytwrap"><div id="ytplayer"></div></div>
+      <div class="row">
+        <button id="ytplay">▶ تشغيل / إيقاف</button>
+        <label><input type="checkbox" id="ytloop" checked> تكرار مستمر</label>
+      </div>
+      <div class="ctl" style="margin-bottom:8px"><label>السرعة: <span id="ytlbl">×1</span></label></div>
+      <div class="ytrates">
+        <button data-y="0.25">×0.25</button>
+        <button data-y="0.5">×0.5</button>
+        <button data-y="0.75">×0.75</button>
+        <button data-y="1" class="sel">×1</button>
+        <button data-y="1.25">×1.25</button>
+        <button data-y="1.5">×1.5</button>
+        <button data-y="1.75">×1.75</button>
+        <button data-y="2">×2</button>
+      </div>
+      <div class="hint">لو الفيديو ما اشتغل أو ظهرت رسالة منع، صاحب الفيديو مانع التضمين، جرّب فيديو ثاني. الحقوق لأصحاب القنوات.</div>
+    </div>
+  </div>
 </div>
 
-<footer>الأصوات مولّدة برمجيًا، والأنماط تقريبية للتدريب.</footer>
+<footer>الأصوات المولّدة برمجيًا أنماط تقريبية للتدريب، ومشغّل يوتيوب يعرض الفيديو من يوتيوب نفسه.</footer>
 
 <script>
-// ===== بيانات الإيقاعات =====
-// D=دم (طبل غليظ) T=تك (حاد) C=تصفيق S=رق/شخشيخة
-// X=ضربة قوية  x=ضربة عادية  .=سكون
 const RHYTHMS=[
  {name:"خبيتي",desc:"إيقاع خليجي شهير ٤/٤، يُستخدم في الأغاني الشعبية.",steps:16,spb:4,bpm:100,
   base:{D:"X......x..x.....",T:"..x...x...x...x.",C:"....x.......x...",S:"x.x.x.x.x.x.x.x."},
@@ -131,7 +163,6 @@ const RHYTHMS=[
 ];
 const TRACKS=[{k:"D",n:"دم 🥁"},{k:"T",n:"تك 🪘"},{k:"C",n:"تصفيق 👏"},{k:"S",n:"رق 🔔"}];
 
-// ===== الحالة =====
 let ci=0, vi=0, pat={}, mute={}, speed=1, playing=false;
 let ctx, master, noiseBuf, step=0, nextT=0, timer, cycleCount=0;
 const queue=[];
@@ -145,7 +176,6 @@ function loadPattern(){
   TRACKS.forEach(t=>pat[t.k]=parse(o[t.k]||r.base[t.k]));
 }
 
-// ===== الواجهة =====
 function renderList(){
   $("list").innerHTML=RHYTHMS.map((r,i)=>
    `<div class="r ${i===ci?'active':''}" onclick="selectR(${i})"><b>${r.name}</b><small>${r.bpm} نبضة/د</small></div>`).join("");
@@ -185,7 +215,6 @@ function selectR(i){ci=i;vi=0;loadPattern();fullRender();step=0;cycleCount=0;}
 function selectV(i){vi=i;loadPattern();renderVars();renderGrid();}
 function toggleMute(k){mute[k]=!mute[k];renderGrid();}
 
-// ===== الصوت =====
 function initAudio(){
   if(ctx)return;
   ctx=new (window.AudioContext||window.webkitAudioContext)();
@@ -218,7 +247,6 @@ const SND={
   S:(t,v)=>{noise(t,"highpass",6500,1,0.3*v,0.06);}
 };
 
-// ===== المشغّل =====
 function stepDur(){const r=RHYTHMS[ci];return 60/(r.bpm*speed)/r.spb;}
 function scheduler(){
   while(nextT<ctx.currentTime+0.15){
@@ -267,6 +295,68 @@ function stop(){
   $("play").textContent="▶ تشغيل";$("play").classList.remove("on");
 }
 
+// ===== مشغّل يوتيوب =====
+let yt=null, ytRate=1;
+function ytId(u){
+  const m=u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
+  return m?m[1]:null;
+}
+function ytMsg(t){$("ytmsg").textContent=t;}
+function loadYTApi(cb){
+  if(window.YT&&YT.Player){cb();return;}
+  window._ytq=window._ytq||[];
+  window._ytq.push(cb);
+  if(document.getElementById("ytapi"))return;
+  window.onYouTubeIframeAPIReady=()=>{window._ytq.forEach(f=>f());window._ytq=[];};
+  const s=document.createElement("script");
+  s.id="ytapi"; s.src="https://www.youtube.com/iframe_api";
+  s.onerror=()=>ytMsg("ما قدرت أحمّل مشغّل يوتيوب، تأكد من الإنترنت.");
+  document.head.appendChild(s);
+}
+function setYRate(r){
+  ytRate=r;
+  if(yt&&yt.setPlaybackRate)yt.setPlaybackRate(r);
+  $("ytlbl").textContent="×"+r;
+  document.querySelectorAll("[data-y]").forEach(b=>b.classList.toggle("sel",+b.dataset.y===r));
+}
+function loadVideo(){
+  const url=$("yturl").value.trim();
+  const id=ytId(url);
+  if(!id){ytMsg("الرابط غير صحيح، انسخه من زر المشاركة في يوتيوب.");return;}
+  try{localStorage.setItem("ytUrl",url);}catch(e){}
+  ytMsg("جاري التحميل...");
+  $("ytbox").style.display="block";
+  loadYTApi(()=>{
+    if(yt&&yt.loadVideoById){yt.loadVideoById(id);return;}
+    yt=new YT.Player("ytplayer",{
+      videoId:id,
+      playerVars:{playsinline:1,rel:0},
+      events:{
+        onReady:()=>{ytMsg("");setYRate(ytRate);},
+        onStateChange:e=>{
+          if(e.data===YT.PlayerState.PLAYING){ytMsg("");yt.setPlaybackRate(ytRate);}
+          if(e.data===YT.PlayerState.ENDED&&$("ytloop").checked){yt.seekTo(0);yt.playVideo();}
+        },
+        onError:e=>{
+          const c=e.data;
+          if(c===101||c===150||c===153)ytMsg("صاحب الفيديو مانع التضمين في المواقع، جرّب فيديو ثاني.");
+          else if(c===100)ytMsg("الفيديو غير موجود أو محذوف.");
+          else if(c===2)ytMsg("رابط الفيديو غير صالح.");
+          else ytMsg("تعذر تشغيل الفيديو (رمز "+c+").");
+        }
+      }
+    });
+  });
+}
+$("ytload").onclick=loadVideo;
+$("yturl").addEventListener("keydown",e=>{if(e.key==="Enter")loadVideo();});
+$("ytplay").onclick=()=>{
+  if(!yt||!yt.getPlayerState)return;
+  yt.getPlayerState()===1?yt.pauseVideo():yt.playVideo();
+};
+document.querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>setYRate(+b.dataset.y));
+try{const u=localStorage.getItem("ytUrl");if(u)$("yturl").value=u;}catch(e){}
+
 // ===== الأحداث =====
 $("play").onclick=()=>playing?stop():start();
 $("speed").oninput=e=>{speed=e.target.value/100;updSpeed();};
@@ -274,7 +364,7 @@ $("vol").oninput=e=>{if(master)master.gain.value=e.target.value/100;};
 document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{speed=b.dataset.s/100;updSpeed();});
 $("reset").onclick=()=>{loadPattern();renderGrid();};
 document.addEventListener("keydown",e=>{
-  if(e.code==="Space"&&!["SELECT","INPUT"].includes(e.target.tagName)){e.preventDefault();playing?stop():start();}
+  if(e.code==="Space"&&!["SELECT","INPUT","BUTTON"].includes(e.target.tagName)){e.preventDefault();playing?stop():start();}
 });
 
 loadPattern();fullRender();
