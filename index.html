@@ -2,139 +2,154 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>إيقاعات خليجية</title>
 <style>
-  :root{--bg:#10141c;--card:#1a2130;--card2:#222b3f;--gold:#e0b04c;--txt:#f2f2f2;--mut:#8f9bb3;--on:#e0b04c;--acc:#ff7a45}
-  *{box-sizing:border-box;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
-  body{margin:0;background:var(--bg);color:var(--txt)}
-  header{text-align:center;padding:24px 12px 8px}
-  header h1{margin:0;color:var(--gold);font-size:2rem}
-  header p{margin:6px 0 0;color:var(--mut);font-size:.9rem}
-  .wrap{max-width:1000px;margin:auto;padding:12px}
-  .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
-  .r{background:var(--card);border:2px solid transparent;border-radius:12px;padding:12px;cursor:pointer;transition:.15s}
-  .r:hover{background:var(--card2)}
-  .r.active{border-color:var(--gold);background:var(--card2)}
-  .r b{display:block;font-size:1.15rem}
-  .r small{color:var(--mut)}
-  .panel{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px}
-  .panel h2{margin:0 0 4px;color:var(--gold)}
-  .desc{color:var(--mut);margin:0 0 12px;font-size:.9rem}
-  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
-  button{background:var(--card2);color:var(--txt);border:1px solid #33405c;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:.95rem}
-  button:hover{border-color:var(--gold)}
-  button.sel{background:var(--gold);color:#222;border-color:var(--gold);font-weight:bold}
-  #play{background:var(--acc);border:none;color:#fff;font-size:1.1rem;padding:10px 26px;font-weight:bold}
-  #play.on{background:#d63b3b}
-  .ctl{display:flex;flex-direction:column;gap:4px;min-width:180px;flex:1}
-  .ctl label{font-size:.85rem;color:var(--mut)}
-  input[type=range]{width:100%;accent-color:var(--gold)}
+  :root{--bg:#f5f9f8;--card:#fff;--soft:#e8f1ef;--pri:#1b7a70;--pri2:#9fd3cb;--txt:#1f2d2b;--mut:#7a8c89;--line:#dbe6e4;--off:#e1ebe9;--v1:#86c5bc;--v2:#1b7a70;--sh:0 6px 22px rgba(27,122,112,.12)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:190px}
+  header{padding:28px 20px 8px}
+  header h1{margin:0;font-size:1.7rem}
+  header p{margin:4px 0 0;color:var(--mut);font-size:.95rem}
+  .wrap{max-width:720px;margin:auto;padding:8px 16px}
+  button{font:inherit;color:inherit;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  /* قائمة الإيقاعات */
+  #list{margin:8px 0 18px}
+  .item{display:flex;align-items:center;justify-content:space-between;padding:16px 8px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .25s,padding .25s,border-radius .25s}
+  .item b{font-size:1.35rem;font-weight:700;transition:color .25s}
+  .item small{color:var(--mut)}
+  .item.active{background:var(--soft);border-radius:16px;border-bottom-color:transparent;padding:16px 18px}
+  .item.active b{color:var(--pri)}
+  .card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:var(--sh)}
+  .card h2{margin:0 0 4px;color:var(--pri)}
+  .desc{color:var(--mut);margin:0 0 12px;font-size:.92rem}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chip{background:var(--soft);border:0;border-radius:999px;padding:8px 16px;transition:all .2s}
+  .chip.sel{background:var(--pri);color:#fff}
+  .ghost{background:var(--soft);border:0;border-radius:12px;padding:10px 16px;transition:all .2s}
+  .ghost:active{transform:scale(.97)}
+  /* نقاط الإيقاع */
+  .dots{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;direction:ltr}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--off);transition:all .12s}
+  .dot.g{margin-left:6px}
+  .dot.cur{background:var(--pri);transform:scale(1.5)}
+  /* المربعات */
+  #editor{margin-top:14px}
   .track{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-  .tname{width:90px;flex-shrink:0;display:flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;user-select:none}
-  .tname.mute{opacity:.4;text-decoration:line-through}
+  .tname{width:86px;flex-shrink:0;font-size:.88rem;cursor:pointer;user-select:none;transition:opacity .2s}
+  .tname.mute{opacity:.35;text-decoration:line-through}
   .cells{display:flex;gap:4px;flex:1;direction:ltr}
-  .cell{flex:1;min-width:0;height:34px;border-radius:6px;background:#2b3550;cursor:pointer;position:relative;transition:background .05s}
+  .cell{flex:1;min-width:0;height:32px;border-radius:8px;background:var(--off);cursor:pointer;transition:background .15s,transform .1s}
   .cell.g4{margin-left:6px}
-  .cell.v1{background:#6b7fb0}
-  .cell.v2{background:var(--on)}
-  .cell.cur{outline:2px solid #fff;transform:translateY(-2px)}
-  .hint{color:var(--mut);font-size:.8rem;margin-top:8px}
-  .chain{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  select{background:var(--card2);color:var(--txt);border:1px solid #33405c;border-radius:6px;padding:6px}
-  footer{text-align:center;color:var(--mut);font-size:.8rem;padding:16px}
-  .yturl{flex:1;min-width:200px;background:var(--card2);color:var(--txt);border:1px solid #33405c;border-radius:8px;padding:10px;font-size:.95rem;direction:ltr;text-align:left}
-  .ytwrap{position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:10px;overflow:hidden;margin-bottom:12px}
-  .ytwrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+  .cell.v1{background:var(--v1)}
+  .cell.v2{background:var(--v2)}
+  .cell.cur{transform:translateY(-3px);box-shadow:0 3px 8px rgba(27,122,112,.35)}
+  .hint{color:var(--mut);font-size:.8rem;margin:8px 0 12px}
+  /* أقسام مطوية */
+  details.card summary{cursor:pointer;font-weight:700;color:var(--pri);list-style:none}
+  details.card summary::-webkit-details-marker{display:none}
+  details.card[open] summary{margin-bottom:12px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+  select,.yturl{background:var(--soft);border:0;border-radius:10px;padding:10px;font:inherit;color:var(--txt)}
+  .yturl{flex:1;min-width:200px;direction:ltr;text-align:left}
+  .ytwrap{position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:14px;overflow:hidden;margin-bottom:10px}
+  .ytwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   #ytbox{display:none}
-  #ytmsg{color:var(--acc);font-size:.9rem;margin:0 0 10px;min-height:1.2em}
-  .ytrates{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  #ytmsg{color:#c0562f;font-size:.9rem;margin:0 0 8px;min-height:1.2em}
+  /* الشريط السفلي */
+  .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(27,122,112,.12);border-radius:26px 26px 0 0}
+  .bar-in{max-width:720px;margin:auto}
+  .fine{display:flex;justify-content:center;gap:8px;margin-bottom:10px;direction:ltr}
+  .fine button{background:var(--soft);border:0;border-radius:999px;padding:6px 14px;font-size:.9rem;min-width:46px;transition:transform .1s}
+  .fine button:active{transform:scale(.92);background:var(--pri2)}
+  .main{display:flex;align-items:center;gap:12px}
+  #play{width:72px;height:72px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:1.7rem;flex-shrink:0;box-shadow:0 10px 22px rgba(27,122,112,.35);transition:transform .15s,background .25s}
+  #play:active{transform:scale(.93)}
+  #play.on{background:#d9644a;box-shadow:0 10px 22px rgba(217,100,74,.35)}
+  #rst{width:46px;height:46px;border-radius:50%;border:0;background:var(--soft);font-size:1.3rem;color:var(--pri);flex-shrink:0;transition:transform .3s}
+  #rst:active{transform:rotate(-200deg)}
+  .spd{position:relative;flex:1;height:56px;border-radius:16px;background:var(--soft);overflow:hidden;direction:ltr}
+  .fill{position:absolute;left:0;top:0;bottom:0;width:30%;background:var(--pri2);border-radius:16px;transition:width .08s}
+  .spdtxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:700;color:var(--pri);pointer-events:none;direction:rtl}
+  .spdtxt b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+  .spd input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;touch-action:pan-y}
+  footer{text-align:center;color:var(--mut);font-size:.78rem;padding:10px 16px 0}
 </style>
 </head>
 <body>
 <header>
   <h1>🥁 إيقاعات خليجية</h1>
-  <p>اختر الإيقاع، شغّله بتكرار مستمر، وتحكم بالسرعة</p>
+  <p>اختر إيقاع واضغط تشغيل، وتحكم بالسرعة من الشريط تحت</p>
 </header>
 
-<div class="wrap">
-  <div class="list" id="list"></div>
+<main class="wrap">
+  <div id="list"></div>
 
-  <div class="panel">
+  <section class="card">
     <h2 id="rname"></h2>
     <p class="desc" id="rdesc"></p>
-
-    <div class="row" id="vars"></div>
-
-    <div class="row">
-      <button id="play">▶ تشغيل</button>
-      <div class="ctl">
-        <label>السرعة: <span id="spdLbl"></span></label>
-        <input type="range" id="speed" min="40" max="200" value="100">
-      </div>
-      <div class="ctl">
-        <label>مستوى الصوت</label>
-        <input type="range" id="vol" min="0" max="100" value="80">
-      </div>
+    <div class="chips" id="vars"></div>
+    <div class="dots" id="dots"></div>
+    <button class="ghost" id="editBtn">✏️ تعديل النمط</button>
+    <div id="editor" hidden>
+      <div id="grid"></div>
+      <div class="hint">اضغط على المربع لتغيير الضربة (فارغ ← عادية ← قوية). اضغط على اسم الآلة لكتمها.</div>
+      <button class="ghost" id="reset">↺ إرجاع النمط الأصلي</button>
     </div>
+  </section>
 
+  <details class="card">
+    <summary>🔁 تشغيل الإيقاعات بالتتابع</summary>
     <div class="row">
-      <button data-s="50">×0.5</button>
-      <button data-s="75">×0.75</button>
-      <button data-s="100" class="sel">×1</button>
-      <button data-s="125">×1.25</button>
-      <button data-s="150">×1.5</button>
-      <button data-s="200">×2</button>
-    </div>
-
-    <div id="grid"></div>
-    <div class="hint">اضغط على المربع لتغيير الضربة (فارغ ← عادية ← قوية). اضغط على اسم الآلة لكتمها. زر المسافة للتشغيل والإيقاف.</div>
-    <div class="row" style="margin-top:10px"><button id="reset">↺ إرجاع النمط الأصلي</button></div>
-  </div>
-
-  <div class="panel">
-    <h2>🔁 تشغيل كل الإيقاعات بالتتابع</h2>
-    <div class="chain">
       <label><input type="checkbox" id="chain"> فعّل التتابع</label>
       <span>كرر كل إيقاع</span>
       <select id="cycles"><option>2</option><option selected>4</option><option>8</option><option>16</option></select>
-      <span>دورة ثم انتقل للتالي</span>
+      <span>دورة</span>
     </div>
-  </div>
+  </details>
 
-  <div class="panel">
-    <h2>🎬 مشغّل يوتيوب (صوت حقيقي)</h2>
-    <p class="desc">الصق رابط أي فيديو إيقاع من يوتيوب، وبيشتغل هنا مع تكرار وتحكم بالسرعة.</p>
+  <details class="card">
+    <summary>🎬 صوت حقيقي من يوتيوب (اختياري)</summary>
+    <p class="desc">الصق رابط فيديو إيقاع. يتحمل المشغّل فقط بعد ما تضغط تحميل.</p>
     <div class="row">
       <input class="yturl" id="yturl" type="url" placeholder="https://www.youtube.com/watch?v=...">
-      <button id="ytload" class="sel">تحميل</button>
+      <button class="chip sel" id="ytload">تحميل</button>
     </div>
     <p id="ytmsg"></p>
     <div id="ytbox">
       <div class="ytwrap"><div id="ytplayer"></div></div>
       <div class="row">
-        <button id="ytplay">▶ تشغيل / إيقاف</button>
+        <button class="ghost" id="ytplay">▶ تشغيل / إيقاف</button>
         <label><input type="checkbox" id="ytloop" checked> تكرار مستمر</label>
       </div>
-      <div class="ctl" style="margin-bottom:8px"><label>السرعة: <span id="ytlbl">×1</span></label></div>
-      <div class="ytrates">
-        <button data-y="0.25">×0.25</button>
-        <button data-y="0.5">×0.5</button>
-        <button data-y="0.75">×0.75</button>
-        <button data-y="1" class="sel">×1</button>
-        <button data-y="1.25">×1.25</button>
-        <button data-y="1.5">×1.5</button>
-        <button data-y="1.75">×1.75</button>
-        <button data-y="2">×2</button>
-      </div>
-      <div class="hint">لو الفيديو ما اشتغل أو ظهرت رسالة منع، صاحب الفيديو مانع التضمين، جرّب فيديو ثاني. الحقوق لأصحاب القنوات.</div>
+    </div>
+  </details>
+
+  <footer>الأصوات مولّدة برمجيًا والأنماط تقريبية للتدريب.</footer>
+</main>
+
+<div class="bar"><div class="bar-in">
+  <div class="fine">
+    <button data-d="-5">−٥</button>
+    <button data-d="-1">−١</button>
+    <button id="typeBpm" aria-label="اكتب السرعة">✎</button>
+    <button data-d="1">+١</button>
+    <button data-d="5">+٥</button>
+  </div>
+  <div class="main">
+    <button id="play" aria-label="تشغيل">▶</button>
+    <button id="rst" aria-label="السرعة الأصلية">↻</button>
+    <div class="spd">
+      <div class="fill" id="fill"></div>
+      <div class="spdtxt"><span>♩ السرعة</span><b id="bpmv">120</b></div>
+      <input type="range" id="speed" min="30" max="300" step="1" value="120" aria-label="السرعة">
     </div>
   </div>
-</div>
-
-<footer>الأصوات المولّدة برمجيًا أنماط تقريبية للتدريب، ومشغّل يوتيوب يعرض الفيديو من يوتيوب نفسه.</footer>
+</div></div>
 
 <script>
+// D=دم T=تك C=تصفيق S=رق | X=قوية x=عادية .=سكون
 const RHYTHMS=[
  {name:"خبيتي",desc:"إيقاع خليجي شهير ٤/٤، يُستخدم في الأغاني الشعبية.",steps:16,spb:4,bpm:100,
   base:{D:"X......x..x.....",T:"..x...x...x...x.",C:"....x.......x...",S:"x.x.x.x.x.x.x.x."},
@@ -162,13 +177,14 @@ const RHYTHMS=[
   vars:[{n:"أساسي",o:{}},{n:"نمط ٢",o:{D:"X.xx..X.xx..",T:"..x.x.x.x.x."}},{n:"نمط ٣",o:{C:"...x..x..x..",S:"xxxxxxxxxxxx"}}]}
 ];
 const TRACKS=[{k:"D",n:"دم 🥁"},{k:"T",n:"تك 🪘"},{k:"C",n:"تصفيق 👏"},{k:"S",n:"رق 🔔"}];
+const MIN=30, MAX=300;
 
-let ci=0, vi=0, pat={}, mute={}, speed=1, playing=false;
+let ci=0, vi=0, pat={}, mute={}, bpm=RHYTHMS[0].bpm, playing=false;
 let ctx, master, noiseBuf, step=0, nextT=0, timer, cycleCount=0;
 const queue=[];
-
 const $=id=>document.getElementById(id);
 const parse=s=>[...s].map(c=>c==="X"?2:c==="x"?1:0);
+const clamp=v=>Math.max(MIN,Math.min(MAX,Math.round(v)));
 
 function loadPattern(){
   const r=RHYTHMS[ci], o=r.vars[vi].o;
@@ -176,16 +192,21 @@ function loadPattern(){
   TRACKS.forEach(t=>pat[t.k]=parse(o[t.k]||r.base[t.k]));
 }
 
+/* ===== الواجهة ===== */
 function renderList(){
   $("list").innerHTML=RHYTHMS.map((r,i)=>
-   `<div class="r ${i===ci?'active':''}" onclick="selectR(${i})"><b>${r.name}</b><small>${r.bpm} نبضة/د</small></div>`).join("");
+   `<div class="item ${i===ci?'active':''}" onclick="selectR(${i})"><b>${r.name}</b><small>${r.bpm} BPM</small></div>`).join("");
 }
 function renderVars(){
   $("vars").innerHTML=RHYTHMS[ci].vars.map((v,i)=>
-   `<button class="${i===vi?'sel':''}" onclick="selectV(${i})">${v.n}</button>`).join("");
+   `<button class="chip ${i===vi?'sel':''}" onclick="selectV(${i})">${v.n}</button>`).join("");
+}
+function renderDots(){
+  const r=RHYTHMS[ci];
+  $("dots").innerHTML=Array.from({length:r.steps},(_,i)=>`<div class="dot ${i%r.spb===0&&i?'g':''}" data-i="${i}"></div>`).join("");
 }
 function renderGrid(){
-  const n=RHYTHMS[ci].steps, spb=RHYTHMS[ci].spb;
+  const spb=RHYTHMS[ci].spb;
   $("grid").innerHTML=TRACKS.map(t=>`
    <div class="track">
     <div class="tname ${mute[t.k]?'mute':''}" onclick="toggleMute('${t.k}')">${t.n}</div>
@@ -201,25 +222,24 @@ function renderGrid(){
 function renderHead(){
   const r=RHYTHMS[ci];
   $("rname").textContent=r.name; $("rdesc").textContent=r.desc;
-  updSpeed();
 }
-function updSpeed(){
-  const bpm=Math.round(RHYTHMS[ci].bpm*speed);
-  $("spdLbl").textContent=Math.round(speed*100)+"% ("+bpm+" نبضة/د)";
-  $("speed").value=Math.round(speed*100);
-  document.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("sel",+b.dataset.s===Math.round(speed*100)));
+function fullRender(){renderList();renderVars();renderHead();renderDots();renderGrid();}
+function setBpm(v){
+  bpm=clamp(v);
+  $("speed").value=bpm;
+  $("bpmv").textContent=bpm;
+  $("fill").style.width=((bpm-MIN)/(MAX-MIN)*100)+"%";
 }
-function fullRender(){renderList();renderVars();renderHead();renderGrid();}
-
-function selectR(i){ci=i;vi=0;loadPattern();fullRender();step=0;cycleCount=0;}
+function selectR(i){ci=i;vi=0;loadPattern();fullRender();setBpm(RHYTHMS[i].bpm);step=0;cycleCount=0;}
 function selectV(i){vi=i;loadPattern();renderVars();renderGrid();}
 function toggleMute(k){mute[k]=!mute[k];renderGrid();}
 
+/* ===== الصوت ===== */
 function initAudio(){
   if(ctx)return;
   ctx=new (window.AudioContext||window.webkitAudioContext)();
   const comp=ctx.createDynamicsCompressor();
-  master=ctx.createGain(); master.gain.value=$("vol").value/100;
+  master=ctx.createGain(); master.gain.value=0.9;
   master.connect(comp); comp.connect(ctx.destination);
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
   const d=noiseBuf.getChannelData(0);
@@ -234,9 +254,10 @@ function noise(t,type,freq,q,vol,dur){
   s.start(t,Math.random()*0.5);s.stop(t+dur+0.02);
 }
 function tone(t,type,f1,f2,vol,dur){
+  const k=0.97+Math.random()*0.06;
   const o=ctx.createOscillator(),g=ctx.createGain();
-  o.type=type;o.frequency.setValueAtTime(f1,t);
-  o.frequency.exponentialRampToValueAtTime(f2,t+dur*0.4);
+  o.type=type;o.frequency.setValueAtTime(f1*k,t);
+  o.frequency.exponentialRampToValueAtTime(f2*k,t+dur*0.4);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
   o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.02);
 }
@@ -247,13 +268,14 @@ const SND={
   S:(t,v)=>{noise(t,"highpass",6500,1,0.3*v,0.06);}
 };
 
-function stepDur(){const r=RHYTHMS[ci];return 60/(r.bpm*speed)/r.spb;}
+/* ===== المشغّل ===== */
+function stepDur(){return 60/bpm/RHYTHMS[ci].spb;}
 function scheduler(){
   while(nextT<ctx.currentTime+0.15){
     const r=RHYTHMS[ci];
     TRACKS.forEach(t=>{
       const v=pat[t.k][step];
-      if(v&&!mute[t.k])SND[t.k](nextT,v===2?1:0.55);
+      if(v&&!mute[t.k])SND[t.k](nextT+Math.random()*0.008,(v===2?1:0.55)*(0.92+Math.random()*0.16));
     });
     queue.push({step,time:nextT,ci});
     nextT+=stepDur();
@@ -262,22 +284,24 @@ function scheduler(){
       step=0;cycleCount++;
       if($("chain").checked&&cycleCount>=+$("cycles").value){
         cycleCount=0;
-        const ni=(ci+1)%RHYTHMS.length;
-        ci=ni;vi=0;loadPattern();
+        const old=RHYTHMS[ci].bpm, ni=(ci+1)%RHYTHMS.length;
+        const keep=bpm*RHYTHMS[ni].bpm/old;
+        ci=ni;vi=0;loadPattern();setBpm(keep);
         setTimeout(fullRender,Math.max(0,(nextT-ctx.currentTime)*1000));
       }
     }
   }
   timer=setTimeout(scheduler,25);
 }
+function clearCur(){document.querySelectorAll(".cur").forEach(c=>c.classList.remove("cur"));}
 function highlight(){
   if(!playing)return;
   const now=ctx.currentTime;
   while(queue.length&&queue[0].time<=now){
     const q=queue.shift();
     if(!queue.length||queue[0].time>now){
-      document.querySelectorAll(".cell.cur").forEach(c=>c.classList.remove("cur"));
-      if(q.ci===ci)document.querySelectorAll(`.cell[data-i="${q.step}"]`).forEach(c=>c.classList.add("cur"));
+      clearCur();
+      if(q.ci===ci)document.querySelectorAll(`[data-i="${q.step}"]:not(.cell[data-t]), .cell[data-i="${q.step}"]`).forEach(c=>c.classList.add("cur"));
     }
   }
   requestAnimationFrame(highlight);
@@ -287,16 +311,15 @@ function start(){
   playing=true;step=0;cycleCount=0;queue.length=0;
   nextT=ctx.currentTime+0.08;
   scheduler();highlight();
-  $("play").textContent="■ إيقاف";$("play").classList.add("on");
+  $("play").textContent="■";$("play").classList.add("on");
 }
 function stop(){
-  playing=false;clearTimeout(timer);queue.length=0;
-  document.querySelectorAll(".cell.cur").forEach(c=>c.classList.remove("cur"));
-  $("play").textContent="▶ تشغيل";$("play").classList.remove("on");
+  playing=false;clearTimeout(timer);queue.length=0;clearCur();
+  $("play").textContent="▶";$("play").classList.remove("on");
 }
 
-// ===== مشغّل يوتيوب =====
-let yt=null, ytRate=1;
+/* ===== يوتيوب (تشغيل وتكرار فقط) ===== */
+let yt=null;
 function ytId(u){
   const m=u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
   return m?m[1]:null;
@@ -313,12 +336,6 @@ function loadYTApi(cb){
   s.onerror=()=>ytMsg("ما قدرت أحمّل مشغّل يوتيوب، تأكد من الإنترنت.");
   document.head.appendChild(s);
 }
-function setYRate(r){
-  ytRate=r;
-  if(yt&&yt.setPlaybackRate)yt.setPlaybackRate(r);
-  $("ytlbl").textContent="×"+r;
-  document.querySelectorAll("[data-y]").forEach(b=>b.classList.toggle("sel",+b.dataset.y===r));
-}
 function loadVideo(){
   const url=$("yturl").value.trim();
   const id=ytId(url);
@@ -332,9 +349,9 @@ function loadVideo(){
       videoId:id,
       playerVars:{playsinline:1,rel:0},
       events:{
-        onReady:()=>{ytMsg("");setYRate(ytRate);},
+        onReady:()=>ytMsg(""),
         onStateChange:e=>{
-          if(e.data===YT.PlayerState.PLAYING){ytMsg("");yt.setPlaybackRate(ytRate);}
+          if(e.data===YT.PlayerState.PLAYING)ytMsg("");
           if(e.data===YT.PlayerState.ENDED&&$("ytloop").checked){yt.seekTo(0);yt.playVideo();}
         },
         onError:e=>{
@@ -354,20 +371,35 @@ $("ytplay").onclick=()=>{
   if(!yt||!yt.getPlayerState)return;
   yt.getPlayerState()===1?yt.pauseVideo():yt.playVideo();
 };
-document.querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>setYRate(+b.dataset.y));
 try{const u=localStorage.getItem("ytUrl");if(u)$("yturl").value=u;}catch(e){}
 
-// ===== الأحداث =====
+/* ===== الأحداث ===== */
 $("play").onclick=()=>playing?stop():start();
-$("speed").oninput=e=>{speed=e.target.value/100;updSpeed();};
-$("vol").oninput=e=>{if(master)master.gain.value=e.target.value/100;};
-document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{speed=b.dataset.s/100;updSpeed();});
+$("speed").oninput=e=>setBpm(+e.target.value);
+$("rst").onclick=()=>setBpm(RHYTHMS[ci].bpm);
+$("editBtn").onclick=()=>{
+  const e=$("editor");e.hidden=!e.hidden;
+  $("editBtn").textContent=e.hidden?"✏️ تعديل النمط":"إخفاء التعديل";
+};
 $("reset").onclick=()=>{loadPattern();renderGrid();};
+$("typeBpm").onclick=()=>{
+  let v=prompt("اكتب السرعة ("+MIN+" - "+MAX+")",bpm);
+  if(v===null)return;
+  v=v.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  if(!isNaN(+v)&&v.trim()!=="")setBpm(+v);
+};
+document.querySelectorAll("[data-d]").forEach(b=>{
+  let t,iv;
+  const go=()=>setBpm(bpm+ +b.dataset.d);
+  const clr=()=>{clearTimeout(t);clearInterval(iv);};
+  b.addEventListener("pointerdown",e=>{e.preventDefault();go();t=setTimeout(()=>{iv=setInterval(go,70);},400);});
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,clr));
+});
 document.addEventListener("keydown",e=>{
-  if(e.code==="Space"&&!["SELECT","INPUT","BUTTON"].includes(e.target.tagName)){e.preventDefault();playing?stop():start();}
+  if(e.code==="Space"&&!["SELECT","INPUT","BUTTON","TEXTAREA"].includes(e.target.tagName)){e.preventDefault();playing?stop():start();}
 });
 
-loadPattern();fullRender();
+loadPattern();fullRender();setBpm(bpm);
 </script>
 </body>
 </html>
