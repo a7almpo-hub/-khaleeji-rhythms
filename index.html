@@ -40,30 +40,28 @@
   #stat,#rateNote{color:#c0562f;font-size:.85rem;margin:8px 0 0;min-height:1em}
   footer{text-align:center;color:var(--mut);font-size:.78rem;padding:10px 16px}
   footer button{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:.78rem}
-  /* نوافذ */
   .modal{position:fixed;inset:0;background:rgba(20,40,38,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
   .sheet{background:#fff;width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .25s ease}
   @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
   .sheet h3{margin:0 0 6px;color:var(--pri)}
   #toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-90px);background:#1f2d2b;color:#fff;padding:10px 18px;border-radius:999px;font-size:.9rem;z-index:99;transition:transform .3s;max-width:90vw;text-align:center}
   #toast.show{transform:translate(-50%,0)}
-  /* الشريط السفلي */
   .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(27,122,112,.12);border-radius:26px 26px 0 0;z-index:10}
   .bar-in{max-width:720px;margin:auto}
-  .fine{display:flex;justify-content:center;gap:8px;margin-bottom:10px;direction:ltr}
-  .fine button{background:var(--soft);border:0;border-radius:999px;padding:7px 14px;font-size:.95rem;min-width:48px;transition:transform .1s,background .15s}
-  .fine button:active{transform:scale(.92);background:var(--pri2)}
+  .btns{display:flex;justify-content:center;gap:8px;margin-bottom:10px;direction:ltr}
+  .btns button{background:var(--soft);border:0;border-radius:999px;padding:7px 14px;font-size:.95rem;min-width:48px;transition:transform .1s,background .15s}
+  .btns button:active{transform:scale(.92);background:var(--pri2)}
   .main{display:flex;align-items:center;gap:12px}
   #play{width:72px;height:72px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:1.7rem;flex-shrink:0;box-shadow:0 10px 22px rgba(27,122,112,.35);transition:transform .15s,background .25s}
   #play:active{transform:scale(.93)}
   #play.on{background:#d9644a;box-shadow:0 10px 22px rgba(217,100,74,.35)}
   #rst{width:46px;height:46px;border-radius:50%;border:0;background:var(--soft);font-size:1.3rem;color:var(--pri);flex-shrink:0;transition:transform .3s}
   #rst:active{transform:rotate(-200deg)}
-  .spd{position:relative;flex:1;height:60px;border-radius:18px;background:var(--soft);overflow:hidden;direction:ltr;touch-action:none;cursor:pointer;transition:box-shadow .2s,height .2s}
+  .spd{position:relative;flex:1;height:60px;border-radius:18px;background:var(--soft);overflow:hidden;direction:ltr;touch-action:none;cursor:pointer;transition:box-shadow .2s}
   .spd.drag{box-shadow:0 0 0 3px var(--pri2)}
-  .spd.fine{box-shadow:0 0 0 3px var(--pri)}
+  .spd.prec{box-shadow:0 0 0 3px var(--pri)}
   .fill{position:absolute;inset:0;background:var(--pri2);border-radius:18px;transform:translateX(-70%);will-change:transform}
-  .spd.fine .fill{background:#74bdb2}
+  .spd.prec .fill{background:#74bdb2}
   .spdtxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:700;color:var(--pri);pointer-events:none;direction:rtl}
   .spdtxt b{font-size:1.6rem;font-variant-numeric:tabular-nums}
   .spdtxt small{font-weight:400;color:var(--mut);margin-inline-start:6px}
@@ -110,7 +108,6 @@
   </footer>
 </main>
 
-<!-- نافذة الإضافة -->
 <div class="modal" id="mAdd" hidden>
   <div class="sheet">
     <h3>إضافة إيقاع</h3>
@@ -129,7 +126,6 @@
   </div>
 </div>
 
-<!-- نافذة المفتاح -->
 <div class="modal" id="mKey" hidden>
   <div class="sheet">
     <h3>🔑 مفتاح المالك</h3>
@@ -145,7 +141,7 @@
 </div>
 
 <div class="bar"><div class="bar-in">
-  <div class="fine">
+  <div class="btns">
     <button data-d="-5">−٥</button>
     <button data-d="-1">−١</button>
     <button id="typeBpm" aria-label="اكتب السرعة">✎</button>
@@ -160,7 +156,7 @@
       <div class="spdtxt"><span>♩ السرعة <small id="ratev"></small></span><b id="bpmv">100</b></div>
     </div>
   </div>
-  <div class="tip" id="tip">اسحب الشريط، وارفع إصبعك لفوق وأنت ماسكه للضبط الدقيق</div>
+  <div class="tip">اسحب الشريط، وارفع إصبعك لفوق وأنت ماسكه للضبط الدقيق</div>
 </div></div>
 
 <script>
@@ -185,7 +181,6 @@ const audio=new Audio();
 audio.loop=true; audio.preload="auto";
 audio.preservesPitch=true; audio.webkitPreservesPitch=true; audio.mozPreservesPitch=true;
 
-/* ===== أدوات ===== */
 let tt;
 function toast(m,ms=2600){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),ms);}
 function ownerUi(){document.body.classList.toggle("owner",!!tok());}
@@ -193,7 +188,6 @@ const b64u=s=>{const b=new TextEncoder().encode(s);let x="";b.forEach(c=>x+=Stri
 const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
 const toB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=()=>rej(new Error("تعذر قراءة الملف"));r.readAsDataURL(f);});
 
-/* ===== GitHub ===== */
 async function gh(path,opt={},auth=true){
   const h={Accept:"application/vnd.github+json",...(opt.headers||{})};
   const t=tok(); if(auth&&t)h.Authorization="Bearer "+t;
@@ -235,7 +229,6 @@ async function mutateManifest(fn,msg){
   throw new Error("تعذر الحفظ، حاول مرة ثانية");
 }
 
-/* ===== القائمة ===== */
 const orig=()=>cur?(ov[cur.id]||cur.bpm||100):100;
 function renderList(){
   const L=$("list");
@@ -258,7 +251,6 @@ function renderInfo(){
   $("orig").value=Math.round(orig());
 }
 
-/* ===== الصوت ===== */
 async function getBlob(it){
   if(blobs.has(it.file))return blobs.get(it.file);
   let r=null;
@@ -303,7 +295,6 @@ $("play").onclick=()=>{
   else audio.pause();
 };
 
-/* ===== السرعة ===== */
 const rawRate=()=>bpm/orig();
 const rateT=()=>Math.max(RMIN,Math.min(RMAX,rawRate()));
 function setBpm(v){
@@ -340,24 +331,22 @@ function setOrig(v){
   renderList();
 }
 
-/* شريط السحب */
 const sp=$("spd");let drag=null;
 function mv(e){
   if(!drag)return;
   const r=sp.getBoundingClientRect();
-  const fine=(r.top-e.clientY)>40;
-  if(fine!==drag.fine){drag.fine=fine;drag.ax=e.clientX;drag.ab=bpm;sp.classList.toggle("fine",fine);}
-  if(fine)setBpm(Math.round(drag.ab+(e.clientX-drag.ax)/r.width*(MAX-MIN)*0.15));
+  const prec=(r.top-e.clientY)>40;
+  if(prec!==drag.prec){drag.prec=prec;drag.ax=e.clientX;drag.ab=bpm;sp.classList.toggle("prec",prec);}
+  if(prec)setBpm(Math.round(drag.ab+(e.clientX-drag.ax)/r.width*(MAX-MIN)*0.15));
   else setBpm(Math.round(MIN+Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(MAX-MIN)));
 }
 sp.addEventListener("pointerdown",e=>{
   sp.setPointerCapture(e.pointerId);cancelTween();
-  drag={fine:false,ax:0,ab:0};sp.classList.add("drag");mv(e);
+  drag={prec:false,ax:0,ab:0};sp.classList.add("drag");mv(e);
 });
 sp.addEventListener("pointermove",mv);
-["pointerup","pointercancel"].forEach(ev=>sp.addEventListener(ev,()=>{drag=null;sp.classList.remove("drag","fine");}));
+["pointerup","pointercancel"].forEach(ev=>sp.addEventListener(ev,()=>{drag=null;sp.classList.remove("drag","prec");}));
 
-/* الأزرار */
 document.querySelectorAll("[data-d]").forEach(b=>{
   let t,n=0;
   const go=()=>{cancelTween();setBpm(Math.round(bpm)+ +b.dataset.d);};
@@ -391,7 +380,6 @@ document.addEventListener("keydown",e=>{
   if(e.code==="Space"&&!["SELECT","INPUT","BUTTON","TEXTAREA"].includes(e.target.tagName)){e.preventDefault();$("play").click();}
 });
 
-/* ===== نوافذ ===== */
 function openM(id){$(id).hidden=false;}
 function closeM(){document.querySelectorAll(".modal").forEach(m=>m.hidden=true);}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeM);
@@ -442,7 +430,6 @@ $("goAdd").onclick=async()=>{
   }catch(e){st(e.message);$("goAdd").disabled=false;}
 };
 
-/* ===== أدوات المالك ===== */
 $("saveOrig").onclick=async()=>{
   if(!cur)return;const id=cur.id,v=Math.round(orig());
   try{
@@ -475,7 +462,6 @@ $("delBtn").onclick=async()=>{
   }catch(e){toast(e.message,4000);}
 };
 
-/* ===== بداية ===== */
 ownerUi();setBpm(100);loadList();
 </script>
 </body>
