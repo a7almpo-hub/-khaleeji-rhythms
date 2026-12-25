@@ -4,13 +4,15 @@
   "name": "‎⁨ايقاع رومبا⁩",
   "file": "my2oqh7e.m4a",
   "bpm": 100,
-  "folder": "f1"
+  "folder": "f1",
+  "hidden": true
  },
  {
   "id": "my2ova4k",
   "name": "‎⁨ايقاع ينبعاوي سريع⁩",
   "file": "my2ova4k.m4a",
   "bpm": 100,
-  "folder": "f2"
+  "folder": "f2",
+  "hidden": true
  }
 ]
