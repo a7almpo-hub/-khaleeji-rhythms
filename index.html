@@ -19,6 +19,7 @@
   .head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
   .ghost{background:var(--soft);border:0;border-radius:12px;padding:10px 16px;transition:transform .15s,background .2s}
   .ghost:active{transform:scale(.96)}
+  .ghost:disabled{opacity:.5}
   .solid{background:var(--pri);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700;transition:transform .15s}
   .solid:active{transform:scale(.97)}
   .solid:disabled{opacity:.5}
@@ -38,30 +39,54 @@
   .lbl{font-size:.9rem;color:var(--mut);margin:12px 0 6px;display:block}
   .hint{color:var(--mut);font-size:.8rem;margin:10px 0 0;line-height:1.7}
   #stat,#rateNote{color:#c0562f;font-size:.85rem;margin:8px 0 0;min-height:1em}
+  #ifold{color:var(--pri);font-size:.85rem;margin:2px 0 0}
   footer{text-align:center;color:var(--mut);font-size:.78rem;padding:10px 16px}
   footer button{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:.78rem}
+  /* المجلدات */
+  .fold{display:flex;align-items:center;gap:8px;padding:14px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+  .fold .fn{flex:1;font-weight:700;font-size:1.05rem}
+  .fold small{color:var(--mut)}
+  .fold .arr{color:var(--mut);transition:transform .25s}
+  .fold.open .arr{transform:rotate(180deg)}
+  .fren{padding:4px 10px}
+  .fbody{border-bottom:1px solid var(--line);padding-bottom:6px}
+  .fbody .item{padding-inline:18px}
+  .fbody .empty{padding:12px}
+  .mvo{display:block;width:100%;text-align:right;margin-bottom:8px;padding:14px 16px}
+  .mvo.cur{background:var(--pri2);font-weight:700}
+  /* نوافذ */
   .modal{position:fixed;inset:0;background:rgba(20,40,38,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
   .sheet{background:#fff;width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .25s ease}
   @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
   .sheet h3{margin:0 0 6px;color:var(--pri)}
   #toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-90px);background:#1f2d2b;color:#fff;padding:10px 18px;border-radius:999px;font-size:.9rem;z-index:99;transition:transform .3s;max-width:90vw;text-align:center}
   #toast.show{transform:translate(-50%,0)}
+  /* الشريط السفلي */
   .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(27,122,112,.12);border-radius:26px 26px 0 0;z-index:10}
   .bar-in{max-width:720px;margin:auto}
-  .btns{display:flex;justify-content:center;gap:8px;margin-bottom:10px;direction:ltr}
-  .btns button{background:var(--soft);border:0;border-radius:999px;padding:7px 14px;font-size:.95rem;min-width:48px;transition:transform .1s,background .15s}
-  .btns button:active{transform:scale(.92);background:var(--pri2)}
+  .bar-in>.fine{display:flex;justify-content:center;gap:8px;margin-bottom:10px;direction:ltr}
+  .fine button{background:var(--soft);border:0;border-radius:999px;padding:7px 14px;font-size:.95rem;min-width:48px;transition:transform .1s,background .15s}
+  .fine button:active{transform:scale(.92);background:var(--pri2)}
   .main{display:flex;align-items:center;gap:12px}
   #play{width:72px;height:72px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:1.7rem;flex-shrink:0;box-shadow:0 10px 22px rgba(27,122,112,.35);transition:transform .15s,background .25s}
   #play:active{transform:scale(.93)}
   #play.on{background:#d9644a;box-shadow:0 10px 22px rgba(217,100,74,.35)}
+  /* زر التشغيل المتحرك */
+  #play{position:relative;display:flex;align-items:center;justify-content:center}
+  #play .ic{display:block;width:26px;height:26px;background:#fff;
+    clip-path:polygon(22% 0,100% 50%,100% 50%,22% 100%);
+    transition:clip-path .3s cubic-bezier(.4,0,.2,1),transform .3s}
+  #play.on .ic{clip-path:polygon(8% 8%,92% 8%,92% 92%,8% 92%);transform:scale(.85)}
+  #play::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #d9644a;opacity:0;pointer-events:none}
+  #play.on::after{animation:beat var(--beat,.6s) ease-out infinite}
+  @keyframes beat{from{transform:scale(1);opacity:.6}to{transform:scale(1.5);opacity:0}}
   #rst{width:46px;height:46px;border-radius:50%;border:0;background:var(--soft);font-size:1.3rem;color:var(--pri);flex-shrink:0;transition:transform .3s}
   #rst:active{transform:rotate(-200deg)}
-  .spd{position:relative;flex:1;height:60px;border-radius:18px;background:var(--soft);overflow:hidden;direction:ltr;touch-action:none;cursor:pointer;transition:box-shadow .2s}
+  .spd{position:relative;flex:1;height:60px;border-radius:18px;background:var(--soft);overflow:hidden;direction:ltr;touch-action:none;cursor:pointer;transition:box-shadow .2s,height .2s}
   .spd.drag{box-shadow:0 0 0 3px var(--pri2)}
-  .spd.prec{box-shadow:0 0 0 3px var(--pri)}
+  .spd.fine{box-shadow:0 0 0 3px var(--pri)}
   .fill{position:absolute;inset:0;background:var(--pri2);border-radius:18px;transform:translateX(-70%);will-change:transform}
-  .spd.prec .fill{background:#74bdb2}
+  .spd.fine .fill{background:#74bdb2}
   .spdtxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:700;color:var(--pri);pointer-events:none;direction:rtl}
   .spdtxt b{font-size:1.6rem;font-variant-numeric:tabular-nums}
   .spdtxt small{font-weight:400;color:var(--mut);margin-inline-start:6px}
@@ -70,12 +95,10 @@
 </head>
 <body>
 <div id="toast"></div>
-
 <header>
   <h1>🎧 اسمعها إيقاع</h1>
   <p>اختر إيقاع واضغط تشغيل، وتحكم بالسرعة من الشريط تحت</p>
 </header>
-
 <main class="wrap">
   <section class="card">
     <div class="head">
@@ -87,6 +110,7 @@
 
   <section class="card" id="info" hidden>
     <div class="head"><h2 id="iname"></h2></div>
+    <div id="ifold"></div>
     <div id="stat"></div>
     <label class="lbl">سرعة الإيقاع الأصلية (BPM)</label>
     <div class="row" style="margin-top:0">
@@ -96,10 +120,17 @@
     <p class="hint">اضبط السرعة على الأصلية (↻) وشغّل الإيقاع، ثم اضغط Tap مع الضربات 4 مرات أو أكثر، ويحسب لك الرقم. الشريط يتحكم بالسرعة نسبة لهذا الرقم.</p>
     <div id="rateNote"></div>
     <div class="row">
+      <button class="ghost" id="dlBtn">⬇️ تنزيل الإيقاع</button>
+      <button class="ghost own" id="moveBtn">📁 نقل إلى مجلد</button>
       <button class="ghost own" id="saveOrig">💾 حفظ السرعة في الموقع</button>
       <button class="ghost own" id="renameBtn">✏️ تعديل الاسم</button>
       <button class="ghost own danger" id="delBtn">🗑 حذف</button>
     </div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>📁 المجلدات</h2></div>
+    <div id="folders"></div>
   </section>
 
   <footer>
@@ -108,6 +139,7 @@
   </footer>
 </main>
 
+<!-- نافذة الإضافة -->
 <div class="modal" id="mAdd" hidden>
   <div class="sheet">
     <h3>إضافة إيقاع</h3>
@@ -115,6 +147,8 @@
     <input class="inp" id="file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac">
     <label class="lbl">الاسم</label>
     <input class="inp" id="nm" type="text" placeholder="مثال: رومبا">
+    <label class="lbl">المجلد (اختياري، وتقدر تنقله بعدين)</label>
+    <select class="inp" id="nf"></select>
     <label class="lbl">سرعته الأصلية (BPM) وتقدر تعدلها بعدين</label>
     <input class="inp sm" id="nb" type="number" inputmode="numeric" value="100">
     <p class="hint">الملف يصير عام، ويسمعه أي أحد يفتح الموقع. أضف تسجيلاتك أو ملفات مسموح بها فقط.</p>
@@ -126,6 +160,18 @@
   </div>
 </div>
 
+<!-- نافذة النقل لمجلد -->
+<div class="modal" id="mMove" hidden>
+  <div class="sheet">
+    <h3>📁 نقل الإيقاع إلى مجلد</h3>
+    <div id="moveList" style="margin-top:12px"></div>
+    <div class="row">
+      <button class="ghost" data-close>إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة المفتاح -->
 <div class="modal" id="mKey" hidden>
   <div class="sheet">
     <h3>🔑 مفتاح المالك</h3>
@@ -141,7 +187,7 @@
 </div>
 
 <div class="bar"><div class="bar-in">
-  <div class="btns">
+  <div class="fine">
     <button data-d="-5">−٥</button>
     <button data-d="-1">−١</button>
     <button id="typeBpm" aria-label="اكتب السرعة">✎</button>
@@ -149,14 +195,14 @@
     <button data-d="5">+٥</button>
   </div>
   <div class="main">
-    <button id="play" aria-label="تشغيل">▶</button>
+    <button id="play" aria-label="تشغيل"><span class="ic"></span></button>
     <button id="rst" aria-label="السرعة الأصلية">↻</button>
     <div class="spd" id="spd">
       <div class="fill" id="fill"></div>
       <div class="spdtxt"><span>♩ السرعة <small id="ratev"></small></span><b id="bpmv">100</b></div>
     </div>
   </div>
-  <div class="tip">اسحب الشريط، وارفع إصبعك لفوق وأنت ماسكه للضبط الدقيق</div>
+  <div class="tip" id="tip">اسحب الشريط، وارفع إصبعك لفوق وأنت ماسكه للضبط الدقيق</div>
 </div></div>
 
 <script>
@@ -164,23 +210,26 @@ const OWNER="a7almpo-hub", REPO="-khaleeji-rhythms", BR="main";
 const API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
 const RAW=`https://raw.githubusercontent.com/${OWNER}/${REPO}/${BR}/`;
 const MANIFEST="rhythms/index.json";
+const FOLDERS="rhythms/folders.json";
 const MIN=30, MAX=300, RMIN=0.25, RMAX=4;
 const MIME={mp3:"audio/mpeg",m4a:"audio/mp4",wav:"audio/wav",ogg:"audio/ogg",aac:"audio/aac"};
 const JSONH={"Content-Type":"application/json"};
-
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tok=()=>{try{return localStorage.getItem("ghTok")||"";}catch(e){return "";}};
 let ov={};try{ov=JSON.parse(localStorage.getItem("bpmOv")||"{}");}catch(e){}
 const saveOv=()=>{try{localStorage.setItem("bpmOv",JSON.stringify(ov));}catch(e){}};
-
-let items=[], cur=null, bpm=100, curRate=1, loadTok=0, wantPlay=false, loading=false, taps=[];
+const arNum=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const DEF_FOLDERS=()=>Array.from({length:10},(_,i)=>({id:"f"+(i+1),name:"مجلد "+arNum(i+1)}));
+let items=[], folders=DEF_FOLDERS(), openF=new Set();
+let cur=null, bpm=100, curRate=1, loadTok=0, wantPlay=false, loading=false, taps=[];
 const blobs=new Map();
 const audio=new Audio();
 audio.loop=true; audio.preload="auto";
 audio.preservesPitch=true; audio.webkitPreservesPitch=true; audio.mozPreservesPitch=true;
 
+/* ===== أدوات ===== */
 let tt;
 function toast(m,ms=2600){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),ms);}
 function ownerUi(){document.body.classList.toggle("owner",!!tok());}
@@ -188,6 +237,7 @@ const b64u=s=>{const b=new TextEncoder().encode(s);let x="";b.forEach(c=>x+=Stri
 const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
 const toB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=()=>rej(new Error("تعذر قراءة الملف"));r.readAsDataURL(f);});
 
+/* ===== GitHub ===== */
 async function gh(path,opt={},auth=true){
   const h={Accept:"application/vnd.github+json",...(opt.headers||{})};
   const t=tok(); if(auth&&t)h.Authorization="Bearer "+t;
@@ -200,28 +250,28 @@ async function apiErr(r){
   if(r.status===413)return new Error("الملف كبير");
   return new Error("خطأ من GitHub ("+r.status+"): "+m);
 }
-async function readManifest(auth){
+async function readManifest(auth,path=MANIFEST){
   try{
-    const r=await gh(MANIFEST+"?ref="+BR,{},auth);
+    const r=await gh(path+"?ref="+BR,{},auth);
     if(r.status===404)return{list:[],sha:null};
     if(r.ok){const j=await r.json();return{list:JSON.parse(unb64(j.content)),sha:j.sha};}
   }catch(e){}
   if(auth)return{fail:true,list:[]};
   try{
-    const r=await fetch("rhythms/index.json?t="+Date.now(),{cache:"no-store"});
+    const r=await fetch(path+"?t="+Date.now(),{cache:"no-store"});
     if(r.ok)return{list:await r.json(),sha:null};
     if(r.status===404)return{list:[],sha:null};
   }catch(e){}
   return{fail:true,list:[]};
 }
-async function mutateManifest(fn,msg){
+async function mutateManifest(fn,msg,path=MANIFEST){
   for(let i=0;i<3;i++){
-    const m=await readManifest(true);
+    const m=await readManifest(true,path);
     if(m.fail)throw new Error("تعذر قراءة القائمة، تأكد من الإنترنت والمفتاح");
     const list=fn(m.list.slice());
     const body={message:msg,content:b64u(JSON.stringify(list,null,1)),branch:BR};
     if(m.sha)body.sha=m.sha;
-    const r=await gh(MANIFEST,{method:"PUT",headers:JSONH,body:JSON.stringify(body)});
+    const r=await gh(path,{method:"PUT",headers:JSONH,body:JSON.stringify(body)});
     if(r.ok)return list;
     if(r.status===409||r.status===422){await sleep(700);continue;}
     throw await apiErr(r);
@@ -229,19 +279,41 @@ async function mutateManifest(fn,msg){
   throw new Error("تعذر الحفظ، حاول مرة ثانية");
 }
 
+/* ===== القائمة والمجلدات ===== */
 const orig=()=>cur?(ov[cur.id]||cur.bpm||100):100;
+function itemHtml(it){
+  return `<div class="item ${cur&&cur.id===it.id?'active':''}" data-id="${esc(it.id)}"><b>${esc(it.name)}</b><small>${Math.round(ov[it.id]||it.bpm||100)} BPM</small></div>`;
+}
 function renderList(){
-  const L=$("list");
-  if(!items.length){L.innerHTML='<div class="empty">ما فيه إيقاعات بعد.<br>اضغط «إضافة إيقاع» لتضيف أول إيقاع.</div>';return;}
-  L.innerHTML=items.map(it=>`<div class="item ${cur&&cur.id===it.id?'active':''}" data-id="${esc(it.id)}"><b>${esc(it.name)}</b><small>${Math.round(ov[it.id]||it.bpm||100)} BPM</small></div>`).join("");
-  L.querySelectorAll(".item").forEach(e=>e.onclick=()=>selectItem(e.dataset.id));
+  const ids=new Set(folders.map(f=>f.id));
+  const loose=items.filter(i=>!ids.has(i.folder));
+  $("list").innerHTML=loose.length
+    ? loose.map(itemHtml).join("")
+    : '<div class="empty">'+(items.length?'كل الإيقاعات داخل المجلدات 👇':'ما فيه إيقاعات بعد.<br>اضغط «إضافة إيقاع» لتضيف أول إيقاع.')+'</div>';
+  $("folders").innerHTML=folders.map(f=>{
+    const its=items.filter(i=>i.folder===f.id);
+    const open=openF.has(f.id);
+    return `<div class="fold ${open?'open':''}" data-f="${esc(f.id)}"><span>📁</span><span class="fn">${esc(f.name)}</span><small>${its.length?arNum(its.length):'فارغ'}</small><button class="ghost fren own" data-r="${esc(f.id)}" aria-label="تعديل اسم المجلد">✏️</button><span class="arr">▾</span></div>`
+      +(open?`<div class="fbody">${its.length?its.map(itemHtml).join(""):'<div class="empty">المجلد فاضي</div>'}</div>`:"");
+  }).join("");
+  document.querySelectorAll("#list .item,#folders .item").forEach(e=>e.onclick=()=>selectItem(e.dataset.id));
+  document.querySelectorAll("#folders .fold").forEach(e=>e.onclick=()=>{
+    const id=e.dataset.f;
+    openF.has(id)?openF.delete(id):openF.add(id);
+    renderList();
+  });
+  document.querySelectorAll("#folders .fren").forEach(b=>b.onclick=ev=>{ev.stopPropagation();renameFolder(b.dataset.r);});
 }
 async function loadList(){
   $("list").innerHTML='<div class="empty">جاري تحميل الإيقاعات...</div>';
-  const m=await readManifest(false);
+  const [m,fm]=await Promise.all([readManifest(false),readManifest(false,FOLDERS)]);
   if(m.fail&&!items.length){$("list").innerHTML='<div class="empty">تعذر تحميل القائمة، تأكد من الإنترنت.</div>';return;}
-  items=Array.isArray(m.list)?m.list:[];
-  if(cur&&!items.find(x=>x.id===cur.id)){cur=null;audio.pause();}
+  if(!m.fail)items=Array.isArray(m.list)?m.list:[];
+  if(!fm.fail&&Array.isArray(fm.list)&&fm.list.length)folders=fm.list;
+  if(cur){
+    const n=items.find(x=>x.id===cur.id);
+    if(n)cur=n;else{cur=null;audio.pause();}
+  }
   renderList();renderInfo();
 }
 function renderInfo(){
@@ -249,8 +321,24 @@ function renderInfo(){
   if(!cur)return;
   $("iname").textContent=cur.name;
   $("orig").value=Math.round(orig());
+  const f=folders.find(x=>x.id===cur.folder);
+  $("ifold").textContent=f?"📁 "+f.name:"";
+}
+async function renameFolder(id){
+  const f=folders.find(x=>x.id===id);if(!f)return;
+  const n=prompt("اسم المجلد",f.name);
+  if(!n||!n.trim())return;
+  try{
+    toast("جاري الحفظ...");
+    const list=await mutateManifest(l=>{
+      const base=l.length?l:DEF_FOLDERS();
+      return base.map(x=>x.id===id?{...x,name:n.trim()}:x);
+    },"folder name",FOLDERS);
+    folders=list;renderList();renderInfo();toast("تم ✓");
+  }catch(e){toast(e.message,4000);}
 }
 
+/* ===== الصوت ===== */
 async function getBlob(it){
   if(blobs.has(it.file))return blobs.get(it.file);
   let r=null;
@@ -265,8 +353,10 @@ async function getBlob(it){
 }
 async function selectItem(id){
   const it=items.find(x=>x.id===id);if(!it)return;
-  const was=!audio.paused||wantPlay;
+  const was=(!audio.paused&&!stopping)||wantPlay;
+  clearTimeout(stopT);stopping=false;cancelAnimationFrame(slowRaf);slow=1;
   audio.pause();cur=it;taps=[];
+  if(it.folder)openF.add(it.folder);
   renderList();renderInfo();cancelTween();setBpm(orig());
   const my=++loadTok;loading=true;wantPlay=was;setPlayUi();
   $("stat").textContent="جاري تحميل الصوت...";
@@ -275,30 +365,85 @@ async function selectItem(id){
     if(my!==loadTok)return;
     audio.src=url;audio.load();curRate=rateT();
     loading=false;$("stat").textContent="";
-    if(wantPlay){wantPlay=false;audio.play().catch(()=>toast("اضغط زر التشغيل"));}
+    if(wantPlay){wantPlay=false;startPlay().catch(()=>toast("اضغط زر التشغيل"));}
   }catch(e){
     if(my===loadTok){loading=false;wantPlay=false;$("stat").textContent="تعذر تحميل الصوت. لو أضفته قبل قليل انتظر دقيقة وحاول مرة ثانية.";}
   }
   setPlayUi();
 }
+let stopping=false;
 function setPlayUi(){
-  const on=!audio.paused||(loading&&wantPlay);
-  $("play").textContent=on?"■":"▶";
+  const on=(!audio.paused&&!stopping)||(loading&&wantPlay);
   $("play").classList.toggle("on",on);
+  $("play").setAttribute("aria-label",on?"إيقاف":"تشغيل");
 }
 audio.addEventListener("play",setPlayUi);
 audio.addEventListener("pause",setPlayUi);
+
+/* تلاشي الصوت + تباطؤ */
+const STOP_MS=1300;   // مدة الإيقاف بالمللي ثانية (كبّرها لتلاشي أبطأ)
+const SLOW_TO=.55;    // أدنى سرعة يوصلها قبل التوقف (1 = بدون تباطؤ)
+let ac=null,gain=null,stopT,slow=1,slowRaf;
+function initAudio(){
+  if(ac)return;
+  try{
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    gain=ac.createGain();
+    ac.createMediaElementSource(audio).connect(gain);
+    gain.connect(ac.destination);
+  }catch(e){ac=null;gain=null;}
+}
+function fadeTo(v,tc){            // tc = ثابت زمني، كل ما كبر صار أنعم
+  if(!gain)return;
+  const n=ac.currentTime;
+  gain.gain.cancelScheduledValues(n);
+  gain.gain.setValueAtTime(gain.gain.value,n);
+  gain.gain.setTargetAtTime(v,n,tc);
+}
+function slowTo(v,ms){
+  cancelAnimationFrame(slowRaf);
+  const from=slow,t0=performance.now();
+  (function f(now){
+    const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,2);
+    slow=from+(v-from)*e;
+    if(k<1)slowRaf=requestAnimationFrame(f);
+  })(t0);
+}
+function startPlay(){
+  initAudio();
+  if(ac&&ac.state==="suspended")ac.resume();
+  clearTimeout(stopT);stopping=false;
+  slowTo(1,250);
+  fadeTo(1,.08);
+  const p=audio.play();
+  setPlayUi();
+  return p;
+}
+function stopPlay(){
+  stopping=true;setPlayUi();       // الزر يتغير فورًا
+  clearTimeout(stopT);
+  if(!gain){audio.pause();stopping=false;setPlayUi();return;}
+  fadeTo(0,.35);                    // تخفيف ناعم
+  slowTo(SLOW_TO,STOP_MS);          // تباطؤ
+  stopT=setTimeout(()=>{
+    audio.pause();
+    cancelAnimationFrame(slowRaf);slow=1;
+    stopping=false;setPlayUi();
+  },STOP_MS);
+}
 $("play").onclick=()=>{
   if(!cur){toast("اختر إيقاع من القائمة أولاً");return;}
   if(loading){wantPlay=!wantPlay;setPlayUi();return;}
-  if(audio.paused)audio.play().catch(()=>toast("تعذر التشغيل، حاول مرة ثانية"));
-  else audio.pause();
+  if(audio.paused||stopping)startPlay().catch(()=>toast("تعذر التشغيل، حاول مرة ثانية"));
+  else stopPlay();
 };
 
+/* ===== السرعة ===== */
 const rawRate=()=>bpm/orig();
 const rateT=()=>Math.max(RMIN,Math.min(RMAX,rawRate()));
 function setBpm(v){
   bpm=Math.max(MIN,Math.min(MAX,v));
+  $("play").style.setProperty("--beat",(60/bpm).toFixed(3)+"s");
   $("bpmv").textContent=Math.round(bpm);
   $("fill").style.transform="translateX("+(((bpm-MIN)/(MAX-MIN))-1)*100+"%)";
   const rr=rawRate();
@@ -308,7 +453,8 @@ function setBpm(v){
 (function tick(){
   const t=rateT(),d=t-curRate;
   curRate=Math.abs(d)>0.0005?curRate+d*0.25:t;
-  if(Math.abs(audio.playbackRate-curRate)>0.0005)audio.playbackRate=curRate;
+  const r=curRate*slow;
+  if(Math.abs(audio.playbackRate-r)>0.0005)audio.playbackRate=r;
   requestAnimationFrame(tick);
 })();
 let tw=0;
@@ -330,23 +476,23 @@ function setOrig(v){
   setBpm(v*r);
   renderList();
 }
-
+/* شريط السحب */
 const sp=$("spd");let drag=null;
 function mv(e){
   if(!drag)return;
   const r=sp.getBoundingClientRect();
-  const prec=(r.top-e.clientY)>40;
-  if(prec!==drag.prec){drag.prec=prec;drag.ax=e.clientX;drag.ab=bpm;sp.classList.toggle("prec",prec);}
-  if(prec)setBpm(Math.round(drag.ab+(e.clientX-drag.ax)/r.width*(MAX-MIN)*0.15));
+  const fine=(r.top-e.clientY)>40;
+  if(fine!==drag.fine){drag.fine=fine;drag.ax=e.clientX;drag.ab=bpm;sp.classList.toggle("fine",fine);}
+  if(fine)setBpm(Math.round(drag.ab+(e.clientX-drag.ax)/r.width*(MAX-MIN)*0.15));
   else setBpm(Math.round(MIN+Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(MAX-MIN)));
 }
 sp.addEventListener("pointerdown",e=>{
   sp.setPointerCapture(e.pointerId);cancelTween();
-  drag={prec:false,ax:0,ab:0};sp.classList.add("drag");mv(e);
+  drag={fine:false,ax:0,ab:0};sp.classList.add("drag");mv(e);
 });
 sp.addEventListener("pointermove",mv);
-["pointerup","pointercancel"].forEach(ev=>sp.addEventListener(ev,()=>{drag=null;sp.classList.remove("drag","prec");}));
-
+["pointerup","pointercancel"].forEach(ev=>sp.addEventListener(ev,()=>{drag=null;sp.classList.remove("drag","fine");}));
+/* الأزرار */
 document.querySelectorAll("[data-d]").forEach(b=>{
   let t,n=0;
   const go=()=>{cancelTween();setBpm(Math.round(bpm)+ +b.dataset.d);};
@@ -380,11 +526,11 @@ document.addEventListener("keydown",e=>{
   if(e.code==="Space"&&!["SELECT","INPUT","BUTTON","TEXTAREA"].includes(e.target.tagName)){e.preventDefault();$("play").click();}
 });
 
+/* ===== نوافذ ===== */
 function openM(id){$(id).hidden=false;}
 function closeM(){document.querySelectorAll(".modal").forEach(m=>m.hidden=true);}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeM);
 document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeM();}));
-
 $("keyBtn").onclick=()=>{$("tokIn").value="";$("keyStat").textContent=tok()?"فيه مفتاح محفوظ حاليًا.":"";openM("mKey");};
 $("saveKey").onclick=async()=>{
   const t=$("tokIn").value.trim();
@@ -399,17 +545,18 @@ $("saveKey").onclick=async()=>{
   }catch(e){$("keyStat").textContent="تعذر التحقق، تأكد من الإنترنت.";}
 };
 $("delKey").onclick=()=>{try{localStorage.removeItem("ghTok");}catch(e){}ownerUi();closeM();toast("تم حذف المفتاح");};
-
 $("addBtn").onclick=()=>{
   if(!tok()){toast("لازم تفعّل وضع المالك أولًا بزر 🔑 تحت");$("keyBtn").click();return;}
-  $("file").value="";$("nm").value="";$("nb").value=100;$("addStat").textContent="";$("goAdd").disabled=false;openM("mAdd");
+  $("file").value="";$("nm").value="";$("nb").value=100;$("addStat").textContent="";$("goAdd").disabled=false;
+  $("nf").innerHTML='<option value="">بدون مجلد</option>'+folders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("");
+  openM("mAdd");
 };
 $("file").onchange=e=>{
   const f=e.target.files[0];
   if(f&&!$("nm").value)$("nm").value=f.name.replace(/\.[^.]+$/,"");
 };
 $("goAdd").onclick=async()=>{
-  const f=$("file").files[0],name=$("nm").value.trim(),b=parseFloat($("nb").value)||100;
+  const f=$("file").files[0],name=$("nm").value.trim(),b=parseFloat($("nb").value)||100,fo=$("nf").value;
   const st=m=>$("addStat").textContent=m;
   if(!f){st("اختر ملف صوتي.");return;}
   if(!name){st("اكتب اسم للإيقاع.");return;}
@@ -424,12 +571,64 @@ $("goAdd").onclick=async()=>{
     const r=await gh("rhythms/"+file,{method:"PUT",headers:JSONH,body:JSON.stringify({message:"add rhythm",content,branch:BR})});
     if(!r.ok)throw await apiErr(r);
     st("جاري حفظ القائمة...");
-    await mutateManifest(l=>{l.push({id,name,file,bpm:Math.round(b)});return l;},"add "+name);
+    await mutateManifest(l=>{l.push({id,name,file,bpm:Math.round(b),...(fo?{folder:fo}:{})});return l;},"add "+name);
+    if(fo)openF.add(fo);
     closeM();toast("تمت الإضافة ✓");
     await loadList();selectItem(id);
   }catch(e){st(e.message);$("goAdd").disabled=false;}
 };
 
+/* ===== تنزيل الإيقاع ===== */
+$("dlBtn").onclick=async()=>{
+  if(!cur)return;
+  const it=cur, btn=$("dlBtn");
+  btn.disabled=true;
+  try{
+    toast("جاري تجهيز الملف...");
+    const url=await getBlob(it);
+    const ext=it.file.split(".").pop();
+    const a=document.createElement("a");
+    a.href=url;
+    a.download=it.name.replace(/[\\/:*?"<>|]/g,"_")+"."+ext;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast("بدأ التنزيل ✓");
+  }catch(e){
+    toast("تعذر التنزيل، حاول مرة ثانية");
+  }
+  btn.disabled=false;
+};
+
+/* ===== أدوات المالك ===== */
+$("moveBtn").onclick=()=>{
+  if(!cur)return;
+  const opts=[{id:"",name:"🏠 بدون مجلد"},...folders.map(f=>({id:f.id,name:"📁 "+f.name}))];
+  const now=cur.folder||"";
+  $("moveList").innerHTML=opts.map(o=>`<button class="ghost mvo ${now===o.id?'cur':''}" data-f="${esc(o.id)}">${esc(o.name)}</button>`).join("");
+  openM("mMove");
+};
+$("moveList").onclick=e=>{
+  const b=e.target.closest("[data-f]");
+  if(b)moveTo(b.dataset.f);
+};
+async function moveTo(fid){
+  if(!cur)return;
+  const id=cur.id;
+  closeM();toast("جاري النقل...");
+  try{
+    const list=await mutateManifest(l=>l.map(x=>{
+      if(x.id!==id)return x;
+      const y={...x};
+      if(fid)y.folder=fid;else delete y.folder;
+      return y;
+    }),"move");
+    items=list;
+    cur=items.find(x=>x.id===id)||cur;
+    if(fid)openF.add(fid);
+    renderList();renderInfo();toast("تم النقل ✓");
+  }catch(e){toast(e.message,4000);}
+}
 $("saveOrig").onclick=async()=>{
   if(!cur)return;const id=cur.id,v=Math.round(orig());
   try{
@@ -462,7 +661,8 @@ $("delBtn").onclick=async()=>{
   }catch(e){toast(e.message,4000);}
 };
 
-ownerUi();setBpm(100);loadList();
+/* ===== بداية ===== */
+ownerUi();setBpm(100);renderList();loadList();
 </script>
 </body>
 </html>
