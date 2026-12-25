@@ -54,6 +54,14 @@
   .fbody .empty{padding:12px}
   .mvo{display:block;width:100%;text-align:right;margin-bottom:8px;padding:14px 16px}
   .mvo.cur{background:var(--pri2);font-weight:700}
+  /* أزرار المالك */
+  .plus{display:none}
+  body.owner .plus{display:inline-block;width:44px;height:44px;padding:0;border-radius:50%;background:var(--pri);color:#fff;font-size:1.5rem;line-height:1;box-shadow:0 6px 14px rgba(27,122,112,.3)}
+  body.owner .plus:active{transform:scale(.92)}
+  body:not(.owner):not(.showkey) #keyBtn{display:none}
+  .off{opacity:.5}
+  .tag{display:inline-block;background:var(--soft);color:var(--mut);font-size:.72rem;font-weight:400;border-radius:999px;padding:2px 10px;margin-inline-start:8px;vertical-align:middle}
+  .fhide{margin-inline-start:6px}
   /* نوافذ */
   .modal{position:fixed;inset:0;background:rgba(20,40,38,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
   .sheet{background:#fff;width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .25s ease}
@@ -103,9 +111,10 @@
   <section class="card">
     <div class="head">
       <h2>الإيقاعات</h2>
-      <button class="ghost" id="addBtn">＋ إضافة إيقاع</button>
+      <button class="plus" id="plusBtn" aria-label="إضافة إيقاع أو مجلد">＋</button>
     </div>
     <div id="list"></div>
+    <div id="folders"></div>
   </section>
 
   <section class="card" id="info" hidden>
@@ -121,6 +130,7 @@
     <div id="rateNote"></div>
     <div class="row">
       <button class="ghost" id="dlBtn">⬇️ تنزيل الإيقاع</button>
+      <button class="ghost own" id="hideBtn">🙈 إخفاء عن الزوار</button>
       <button class="ghost own" id="moveBtn">📁 نقل إلى مجلد</button>
       <button class="ghost own" id="saveOrig">💾 حفظ السرعة في الموقع</button>
       <button class="ghost own" id="renameBtn">✏️ تعديل الاسم</button>
@@ -128,16 +138,44 @@
     </div>
   </section>
 
-  <section class="card">
-    <div class="head"><h2>📁 المجلدات</h2></div>
-    <div id="folders"></div>
-  </section>
-
   <footer>
     الإيقاعات محفوظة في الموقع ويسمعها كل من يفتح الرابط.<br>
     <button id="keyBtn">🔑 المالك</button>
   </footer>
 </main>
+
+<!-- نافذة ＋ -->
+<div class="modal" id="mPlus" hidden>
+  <div class="sheet">
+    <h3>＋ إضافة</h3>
+    <div style="margin-top:12px">
+      <button class="ghost mvo" id="pAddR">🎵 إضافة إيقاع</button>
+      <button class="ghost mvo" id="pAddF">📁 إضافة مجلد</button>
+    </div>
+    <div class="row">
+      <button class="ghost" data-close>إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة مجلد جديد -->
+<div class="modal" id="mNewF" hidden>
+  <div class="sheet">
+    <h3>📁 مجلد جديد</h3>
+    <label class="lbl">اسم المجلد</label>
+    <input class="inp" id="fnm" type="text" placeholder="مثال: رومبا">
+    <label class="lbl">الظهور للزوار</label>
+    <select class="inp" id="fvis">
+      <option value="1">👁️ ظاهر للجميع</option>
+      <option value="0">🙈 مخفي عن الزوار</option>
+    </select>
+    <div id="fStat" class="hint" style="color:#c0562f"></div>
+    <div class="row">
+      <button class="solid" id="goF">إضافة المجلد</button>
+      <button class="ghost" data-close>إلغاء</button>
+    </div>
+  </div>
+</div>
 
 <!-- نافذة الإضافة -->
 <div class="modal" id="mAdd" hidden>
@@ -147,8 +185,13 @@
     <input class="inp" id="file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac">
     <label class="lbl">الاسم</label>
     <input class="inp" id="nm" type="text" placeholder="مثال: رومبا">
-    <label class="lbl">المجلد (اختياري، وتقدر تنقله بعدين)</label>
+    <label class="lbl">المجلد (وتقدر تنقله بعدين)</label>
     <select class="inp" id="nf"></select>
+    <label class="lbl">الظهور للزوار</label>
+    <select class="inp" id="nvis">
+      <option value="1">👁️ ظاهر للجميع</option>
+      <option value="0">🙈 مخفي عن الزوار (أنت فقط تشوفه)</option>
+    </select>
     <label class="lbl">سرعته الأصلية (BPM) وتقدر تعدلها بعدين</label>
     <input class="inp sm" id="nb" type="number" inputmode="numeric" value="100">
     <p class="hint">الملف يصير عام، ويسمعه أي أحد يفتح الموقع. أضف تسجيلاتك أو ملفات مسموح بها فقط.</p>
@@ -232,7 +275,13 @@ audio.preservesPitch=true; audio.webkitPreservesPitch=true; audio.mozPreservesPi
 /* ===== أدوات ===== */
 let tt;
 function toast(m,ms=2600){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),ms);}
-function ownerUi(){document.body.classList.toggle("owner",!!tok());}
+function ownerUi(){
+  const o=!!tok();
+  document.body.classList.toggle("owner",o);
+  document.body.classList.toggle("showkey",o||location.hash.toLowerCase()==="#owner");
+}
+const isOwner=()=>document.body.classList.contains("owner");
+const seen=x=>isOwner()||!x.hidden;     // المخفي ما يظهر إلا للمالك
 const b64u=s=>{const b=new TextEncoder().encode(s);let x="";b.forEach(c=>x+=String.fromCharCode(c));return btoa(x);};
 const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
 const toB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=()=>rej(new Error("تعذر قراءة الملف"));r.readAsDataURL(f);});
@@ -282,18 +331,18 @@ async function mutateManifest(fn,msg,path=MANIFEST){
 /* ===== القائمة والمجلدات ===== */
 const orig=()=>cur?(ov[cur.id]||cur.bpm||100):100;
 function itemHtml(it){
-  return `<div class="item ${cur&&cur.id===it.id?'active':''}" data-id="${esc(it.id)}"><b>${esc(it.name)}</b><small>${Math.round(ov[it.id]||it.bpm||100)} BPM</small></div>`;
+  return `<div class="item ${it.hidden?'off':''} ${cur&&cur.id===it.id?'active':''}" data-id="${esc(it.id)}"><b>${esc(it.name)}${it.hidden?'<span class="tag">🙈 مخفي</span>':''}</b><small>${Math.round(ov[it.id]||it.bpm||100)} BPM</small></div>`;
 }
 function renderList(){
   const ids=new Set(folders.map(f=>f.id));
-  const loose=items.filter(i=>!ids.has(i.folder));
+  const loose=items.filter(i=>!ids.has(i.folder)&&seen(i));
   $("list").innerHTML=loose.length
-    ? loose.map(itemHtml).join("")
-    : '<div class="empty">'+(items.length?'كل الإيقاعات داخل المجلدات 👇':'ما فيه إيقاعات بعد.<br>اضغط «إضافة إيقاع» لتضيف أول إيقاع.')+'</div>';
-  $("folders").innerHTML=folders.map(f=>{
-    const its=items.filter(i=>i.folder===f.id);
+    ? '<div class="hint" style="margin:0 0 4px">📥 إيقاعات بدون مجلد (انقلها بزر 📁)</div>'+loose.map(itemHtml).join("")
+    : (items.some(seen)?'':'<div class="empty">'+(isOwner()?'ما فيه إيقاعات بعد.<br>اضغط ＋ لتضيف أول إيقاع.':'ما فيه إيقاعات حاليًا.')+'</div>');
+  $("folders").innerHTML=folders.filter(seen).map(f=>{
+    const its=items.filter(i=>i.folder===f.id&&seen(i));
     const open=openF.has(f.id);
-    return `<div class="fold ${open?'open':''}" data-f="${esc(f.id)}"><span>📁</span><span class="fn">${esc(f.name)}</span><small>${its.length?arNum(its.length):'فارغ'}</small><button class="ghost fren own" data-r="${esc(f.id)}" aria-label="تعديل اسم المجلد">✏️</button><span class="arr">▾</span></div>`
+    return `<div class="fold ${open?'open':''} ${f.hidden?'off':''}" data-f="${esc(f.id)}"><span>📁</span><span class="fn">${esc(f.name)}${f.hidden?'<span class="tag">🙈 مخفي</span>':''}</span><small>${its.length?arNum(its.length):'فارغ'}</small><button class="ghost fren own fhide" data-h="${esc(f.id)}" aria-label="إخفاء أو إظهار المجلد">${f.hidden?'👁️':'🙈'}</button><button class="ghost fren own" data-r="${esc(f.id)}" aria-label="تعديل اسم المجلد">✏️</button><span class="arr">▾</span></div>`
       +(open?`<div class="fbody">${its.length?its.map(itemHtml).join(""):'<div class="empty">المجلد فاضي</div>'}</div>`:"");
   }).join("");
   document.querySelectorAll("#list .item,#folders .item").forEach(e=>e.onclick=()=>selectItem(e.dataset.id));
@@ -302,7 +351,11 @@ function renderList(){
     openF.has(id)?openF.delete(id):openF.add(id);
     renderList();
   });
-  document.querySelectorAll("#folders .fren").forEach(b=>b.onclick=ev=>{ev.stopPropagation();renameFolder(b.dataset.r);});
+  document.querySelectorAll("#folders .fren").forEach(b=>b.onclick=ev=>{
+    ev.stopPropagation();
+    if(b.dataset.r)renameFolder(b.dataset.r);
+    if(b.dataset.h)toggleFolderHidden(b.dataset.h);
+  });
 }
 async function loadList(){
   $("list").innerHTML='<div class="empty">جاري تحميل الإيقاعات...</div>';
@@ -311,7 +364,7 @@ async function loadList(){
   if(!m.fail)items=Array.isArray(m.list)?m.list:[];
   if(!fm.fail&&Array.isArray(fm.list)&&fm.list.length)folders=fm.list;
   if(cur){
-    const n=items.find(x=>x.id===cur.id);
+    const n=items.find(x=>x.id===cur.id&&seen(x));
     if(n)cur=n;else{cur=null;audio.pause();}
   }
   renderList();renderInfo();
@@ -322,7 +375,12 @@ function renderInfo(){
   $("iname").textContent=cur.name;
   $("orig").value=Math.round(orig());
   const f=folders.find(x=>x.id===cur.folder);
-  $("ifold").textContent=f?"📁 "+f.name:"";
+  $("ifold").textContent=(f?"📁 "+f.name:"")+(cur.hidden?(f?"  •  ":"")+"🙈 مخفي عن الزوار":"");
+  $("hideBtn").textContent=cur.hidden?"👁️ إظهار للزوار":"🙈 إخفاء عن الزوار";
+  $("dlBtn").hidden=!!cur.hidden&&!isOwner();
+  $("stat").hidden=!!cur.hidden&&!isOwner();
+  $("tap").hidden=!!cur.hidden&&!isOwner();
+  $("orig").hidden=!!cur.hidden&&!isOwner();
 }
 async function renameFolder(id){
   const f=folders.find(x=>x.id===id);if(!f)return;
@@ -335,6 +393,22 @@ async function renameFolder(id){
       return base.map(x=>x.id===id?{...x,name:n.trim()}:x);
     },"folder name",FOLDERS);
     folders=list;renderList();renderInfo();toast("تم ✓");
+  }catch(e){toast(e.message,4000);}
+}
+async function toggleFolderHidden(id){
+  const f=folders.find(x=>x.id===id);if(!f)return;
+  try{
+    toast("جاري الحفظ...");
+    const list=await mutateManifest(l=>{
+      const base=l.length?l:DEF_FOLDERS();
+      return base.map(x=>{
+        if(x.id!==id)return x;
+        const y={...x};
+        if(y.hidden)delete y.hidden;else y.hidden=true;
+        return y;
+      });
+    },"folder visibility",FOLDERS);
+    folders=list;renderList();renderInfo();toast(f.hidden?"المجلد صار ظاهر ✓":"المجلد صار مخفي ✓");
   }catch(e){toast(e.message,4000);}
 }
 
@@ -352,12 +426,13 @@ async function getBlob(it){
   return u;
 }
 async function selectItem(id){
-  const it=items.find(x=>x.id===id);if(!it)return;
+  const it=items.find(x=>x.id===id&&seen(x));if(!it)return;
   const was=(!audio.paused&&!stopping)||wantPlay;
   clearTimeout(stopT);stopping=false;cancelAnimationFrame(slowRaf);slow=1;
   audio.pause();cur=it;taps=[];
   if(it.folder)openF.add(it.folder);
   renderList();renderInfo();cancelTween();setBpm(orig());
+  if(it.hidden&&!isOwner())return;      // الزائر ما يسمع الإيقاع المخفي
   const my=++loadTok;loading=true;wantPlay=was;setPlayUi();
   $("stat").textContent="جاري تحميل الصوت...";
   try{
@@ -380,9 +455,11 @@ function setPlayUi(){
 audio.addEventListener("play",setPlayUi);
 audio.addEventListener("pause",setPlayUi);
 
-/* تلاشي الصوت + تباطؤ */
-const STOP_MS=1300;   // مدة الإيقاف بالمللي ثانية (كبّرها لتلاشي أبطأ)
-const SLOW_TO=.55;    // أدنى سرعة يوصلها قبل التوقف (1 = بدون تباطؤ)
+/* تلاشي الصوت + تباطؤ (حسب السرعة اللي ضابطها الشخص) */
+const STOP_MS=1300;   // مدة الإيقاف على السرعة العادية ×1 (بالمللي ثانية)
+const SLOW_TO=.55;    // أدنى نسبة من السرعة الحالية يوصلها قبل التوقف (1 = بدون تباطؤ)
+const STOP_MIN=500;   // أقصر مدة للإيقاف (للسرعات السريعة)
+const STOP_MAX=2600;  // أطول مدة للإيقاف (للسرعات البطيئة)
 let ac=null,gain=null,stopT,slow=1,slowRaf;
 function initAudio(){
   if(ac)return;
@@ -422,17 +499,20 @@ function startPlay(){
 function stopPlay(){
   stopping=true;setPlayUi();       // الزر يتغير فورًا
   clearTimeout(stopT);
+  const r=Math.max(RMIN,curRate);
+  const dur=Math.max(STOP_MIN,Math.min(STOP_MAX,STOP_MS/Math.sqrt(r)));   // بطيء = أطول، سريع = أقصر
   if(!gain){audio.pause();stopping=false;setPlayUi();return;}
-  fadeTo(0,.35);                    // تخفيف ناعم
-  slowTo(SLOW_TO,STOP_MS);          // تباطؤ
+  fadeTo(0,dur/2800);                // تخفيف ناعم يتبع نفس المدة
+  slowTo(SLOW_TO,dur);               // تباطؤ يتبع نفس المدة
   stopT=setTimeout(()=>{
     audio.pause();
     cancelAnimationFrame(slowRaf);slow=1;
     stopping=false;setPlayUi();
-  },STOP_MS);
+  },dur);
 }
 $("play").onclick=()=>{
   if(!cur){toast("اختر إيقاع من القائمة أولاً");return;}
+  if(cur.hidden&&!isOwner()){toast("هذا الإيقاع غير متاح");return;}
   if(loading){wantPlay=!wantPlay;setPlayUi();return;}
   if(audio.paused||stopping)startPlay().catch(()=>toast("تعذر التشغيل، حاول مرة ثانية"));
   else stopPlay();
@@ -531,6 +611,7 @@ function openM(id){$(id).hidden=false;}
 function closeM(){document.querySelectorAll(".modal").forEach(m=>m.hidden=true);}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeM);
 document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeM();}));
+window.addEventListener("hashchange",ownerUi);
 $("keyBtn").onclick=()=>{$("tokIn").value="";$("keyStat").textContent=tok()?"فيه مفتاح محفوظ حاليًا.":"";openM("mKey");};
 $("saveKey").onclick=async()=>{
   const t=$("tokIn").value.trim();
@@ -544,19 +625,24 @@ $("saveKey").onclick=async()=>{
     localStorage.setItem("ghTok",t);ownerUi();closeM();toast("تم تفعيل وضع المالك ✓");
   }catch(e){$("keyStat").textContent="تعذر التحقق، تأكد من الإنترنت.";}
 };
-$("delKey").onclick=()=>{try{localStorage.removeItem("ghTok");}catch(e){}ownerUi();closeM();toast("تم حذف المفتاح");};
-$("addBtn").onclick=()=>{
+$("delKey").onclick=()=>{try{localStorage.removeItem("ghTok");}catch(e){}ownerUi();renderList();renderInfo();closeM();toast("تم حذف المفتاح");};
+/* زر ＋ */
+$("plusBtn").onclick=()=>openM("mPlus");
+$("pAddR").onclick=()=>{closeM();openAdd();};
+$("pAddF").onclick=()=>{closeM();$("fnm").value="";$("fvis").value="1";$("fStat").textContent="";$("goF").disabled=false;openM("mNewF");};
+function openAdd(){
   if(!tok()){toast("لازم تفعّل وضع المالك أولًا بزر 🔑 تحت");$("keyBtn").click();return;}
-  $("file").value="";$("nm").value="";$("nb").value=100;$("addStat").textContent="";$("goAdd").disabled=false;
-  $("nf").innerHTML='<option value="">بدون مجلد</option>'+folders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join("");
+  $("file").value="";$("nm").value="";$("nb").value=100;$("nvis").value="1";$("addStat").textContent="";$("goAdd").disabled=false;
+  const def=(cur&&cur.folder)||[...openF].pop()||folders[0].id;
+  $("nf").innerHTML=folders.map(f=>`<option value="${esc(f.id)}" ${f.id===def?"selected":""}>${esc(f.name)}</option>`).join("");
   openM("mAdd");
-};
+}
 $("file").onchange=e=>{
   const f=e.target.files[0];
   if(f&&!$("nm").value)$("nm").value=f.name.replace(/\.[^.]+$/,"");
 };
 $("goAdd").onclick=async()=>{
-  const f=$("file").files[0],name=$("nm").value.trim(),b=parseFloat($("nb").value)||100,fo=$("nf").value;
+  const f=$("file").files[0],name=$("nm").value.trim(),b=parseFloat($("nb").value)||100,fo=$("nf").value||folders[0].id,hid=$("nvis").value==="0";
   const st=m=>$("addStat").textContent=m;
   if(!f){st("اختر ملف صوتي.");return;}
   if(!name){st("اكتب اسم للإيقاع.");return;}
@@ -571,11 +657,28 @@ $("goAdd").onclick=async()=>{
     const r=await gh("rhythms/"+file,{method:"PUT",headers:JSONH,body:JSON.stringify({message:"add rhythm",content,branch:BR})});
     if(!r.ok)throw await apiErr(r);
     st("جاري حفظ القائمة...");
-    await mutateManifest(l=>{l.push({id,name,file,bpm:Math.round(b),...(fo?{folder:fo}:{})});return l;},"add "+name);
+    await mutateManifest(l=>{l.push({id,name,file,bpm:Math.round(b),...(fo?{folder:fo}:{}),...(hid?{hidden:true}:{})});return l;},"add "+name);
     if(fo)openF.add(fo);
-    closeM();toast("تمت الإضافة ✓");
+    closeM();toast(hid?"تمت الإضافة (مخفي عن الزوار) ✓":"تمت الإضافة ✓");
     await loadList();selectItem(id);
   }catch(e){st(e.message);$("goAdd").disabled=false;}
+};
+/* مجلد جديد */
+$("goF").onclick=async()=>{
+  const name=$("fnm").value.trim(),vis=$("fvis").value==="1";
+  const st=m=>$("fStat").textContent=m;
+  if(!name){st("اكتب اسم للمجلد.");return;}
+  $("goF").disabled=true;
+  try{
+    st("جاري الحفظ...");
+    const id="f"+Date.now().toString(36);
+    const list=await mutateManifest(l=>{
+      const base=l.length?l:DEF_FOLDERS();
+      return [...base,{id,name,...(vis?{}:{hidden:true})}];
+    },"new folder",FOLDERS);
+    folders=list;openF.add(id);
+    closeM();renderList();toast("تمت إضافة المجلد ✓");
+  }catch(e){st(e.message);$("goF").disabled=false;}
 };
 
 /* ===== تنزيل الإيقاع ===== */
@@ -601,9 +704,24 @@ $("dlBtn").onclick=async()=>{
 };
 
 /* ===== أدوات المالك ===== */
+$("hideBtn").onclick=async()=>{
+  if(!cur)return;const id=cur.id,was=cur.hidden;
+  try{
+    toast("جاري الحفظ...");
+    const list=await mutateManifest(l=>l.map(x=>{
+      if(x.id!==id)return x;
+      const y={...x};
+      if(was)delete y.hidden;else y.hidden=true;
+      return y;
+    }),"visibility");
+    items=list;cur=items.find(x=>x.id===id)||cur;
+    renderList();renderInfo();
+    toast(was?"الإيقاع صار ظاهر للزوار 👁️":"الإيقاع صار مخفي عن الزوار 🙈");
+  }catch(e){toast(e.message,4000);}
+};
 $("moveBtn").onclick=()=>{
   if(!cur)return;
-  const opts=[{id:"",name:"🏠 بدون مجلد"},...folders.map(f=>({id:f.id,name:"📁 "+f.name}))];
+  const opts=folders.map(f=>({id:f.id,name:"📁 "+f.name+(f.hidden?" (مخفي)":"")}));
   const now=cur.folder||"";
   $("moveList").innerHTML=opts.map(o=>`<button class="ghost mvo ${now===o.id?'cur':''}" data-f="${esc(o.id)}">${esc(o.name)}</button>`).join("");
   openM("mMove");
